@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新春祝福小游戏</title>
+    <style>
+        /* 全局样式 - 新春主题 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "SimHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #fdf2e9, #f8e1d1, #e64340);
+            background-attachment: fixed;
+            color: #8c2318;
+            overflow-x: hidden;
+        }
+
+        /* 页面容器 - 默认隐藏 */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* 通用按钮样式 */
+        button {
+            background: linear-gradient(to right, #e64340, #c02425);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to right, #c02425, #a41616);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 标题样式 */
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        /* 设备选择页面 */
+        .device-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 20px;
+        }
+
+        /* 姓名输入样式 */
+        .name-input {
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #e64340;
+            border-radius: 8px;
+            margin: 15px 0;
+            width: 300px;
+            text-align: center;
+        }
+
+        /* 关卡控制栏 */
+        .level-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+
+        .level-select-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* 红包弹球样式 */
+        #pinball-container {
+            position: relative;
+            width: 80%;
+            height: 60%;
+            border: 3px solid #8c2318;
+            background: rgba(255,255,255,0.8);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        #pinball {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23e64340' d='M50,10 L90,40 L90,80 L50,90 L10,80 L10,40 Z'/><text x='50' y='60' text-anchor='middle' fill='white' font-size='20'>红包</text></svg>");
+            background-size: cover;
+            border-radius: 50%;
+            left: 50%;
+            top: 0; /* 初始位置改为顶部 */
+            transform: translateX(-50%);
+        }
+
+        #paddle {
+            position: absolute;
+            width: 100px;
+            height: 20px;
+            background: linear-gradient(to right, #c02425, #e64340);
+            border-radius: 10px;
+            bottom: 10px; /* 弹板仍在下方 */
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .score-display {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* 我画你猜样式 */
+        .guess-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .emoji-display {
+            font-size: 60px;
+            margin: 20px 0;
+        }
+
+        .guess-input {
+            padding: 12px;
+            font-size: 20px;
+            border: 2px solid #e64340;
+            border-radius: 8px;
+            margin: 15px 0;
+            width: 300px;
+            text-align: center;
+        }
+
+        .hint-text {
+            color: #a41616;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* 接红包雨样式 */
+        #redpacket-container {
+            position: relative;
+            width: 80%;
+            height: 60%;
+            border: 3px solid #8c2318;
+            background: rgba(255,255,255,0.8);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .redpacket {
+            position: absolute;
+            width: 50px;
+            height: 60px;
+            background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'><path fill='%23e64340' d='M50,10 L90,40 L90,100 L50,110 L10,100 L10,40 Z'/><text x='50' y='70' text-anchor='middle' fill='white' font-size='18'>红包</text></svg>");
+            background-size: cover;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .redpacket:active {
+            transform: scale(0.9);
+        }
+
+        /* 烟花模拟器样式 */
+        #fireworks-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        #fireworks-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0b1120;
+            z-index: 1;
+        }
+
+        .fireworks-hint {
+            position: relative;
+            z-index: 2;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            padding: 0 20px;
+        }
+
+        /* 摇签样式 */
+        #lottery-container {
+            position: relative;
+            width: 200px;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .lottery-tube {
+            width: 100px;
+            height: 350px;
+            background: linear-gradient(to right, #8b4513, #a0522d);
+            border-radius: 10px 10px 20px 20px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lottery-stick {
+            position: absolute;
+            width: 60px;
+            height: 250px;
+            background: white;
+            border: 2px solid #8c2318;
+            border-radius: 5px;
+            bottom: -200px;
+            left: 20px;
+            text-align: center;
+            padding: 20px 5px;
+            font-size: 16px;
+            color: #8c2318;
+            transition: bottom 1s ease, transform 0.5s ease;
+            transform: rotate(0deg);
+        }
+
+        .lottery-stick.show {
+            bottom: 50px;
+            transform: rotate(5deg);
+        }
+
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* 通关页样式 */
+        .congrats-text {
+            font-size: 60px;
+            font-weight: bold;
+            color: #e64340;
+            animation: bounce 2s infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .wish-input {
+            padding: 15px;
+            font-size: 20px;
+            border: 2px solid #e64340;
+            border-radius: 8px;
+            margin: 20px 0;
+            width: 400px;
+            text-align: center;
+        }
+
+        .blessing-text {
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* 自适应样式 */
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            h2 { font-size: 28px; }
+            .device-btn { width: 120px; height: 120px; font-size: 20px; }
+            #pinball-container, #redpacket-container { width: 95%; }
+            .wish-input { width: 90%; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 28px; }
+            h2 { font-size: 24px; }
+            .device-btn { width: 100px; height: 100px; font-size: 18px; }
+            .guess-input { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 关卡控制栏 -->
+    <div class="level-control">
+        <button class="level-select-btn" onclick="openLevelSelect()">关卡选择</button>
+        <button class="level-select-btn" onclick="skipCurrentLevel()">跳过本关</button>
+    </div>
+
+    <!-- 1. 设备选择页面 -->
+    <div id="page1" class="page active">
+        <h1>选择你的设备</h1>
+        <div>
+            <button class="device-btn" onclick="selectDevice('mobile')">手机</button>
+            <button class="device-btn" onclick="selectDevice('tablet')">平板</button>
+            <button class="device-btn" onclick="selectDevice('pc')">电脑</button>
+        </div>
+    </div>
+
+    <!-- 2. 祝福与开始页面 -->
+    <div id="page2" class="page">
+        <h1>新春快乐！</h1>
+        <p>Made By LHH_2333</p>
+        <p>语言：JavaScript</p>
+        <div style="margin: 20px 0;">
+            <input type="text" class="name-input" id="userName" placeholder="你的名字是？">
+            <p style="font-size: 14px; color: #a41616;">程序为离线运行，不会也无法获取你的任何信息</p>
+            <p style="font-size: 14px; color: #a41616;">没准你的名字能获得特殊祝福？</p>
+        </div>
+        <p>预计占用您五分钟时间~</p>
+        <button onclick="startGame()">开始游戏</button>
+    </div>
+
+    <!-- 3. 红包弹球 -->
+    <div id="page3" class="page">
+        <h1>红包弹球</h1>
+        <p>控制挡板接住红包，落地扣1分，每保持1秒加1分 | 计时30秒</p>
+        <div class="score-display">分数：<span id="pinball-score">0</span></div>
+        <div class="score-display">剩余时间：<span id="pinball-time">30</span>秒</div>
+        <div id="pinball-container">
+            <div id="pinball"></div>
+            <div id="paddle"></div>
+        </div>
+        <button onclick="startPinballGame()">开始游戏</button>
+        <button onclick="completeLevel(3)">完成本关</button>
+    </div>
+
+    <!-- 4. 我画你猜 -->
+    <div id="page4" class="page">
+        <h1>我画你猜</h1>
+        <div class="guess-container">
+            <div class="emoji-display" id="guess-emoji"></div>
+            <input type="text" class="guess-input" id="guess-input" placeholder="请输入答案（四字词语）">
+            <div class="hint-text" id="guess-hint"></div>
+            <button onclick="checkGuessAnswer()">提交答案</button>
+            <button onclick="showGuessAnswer()">查看答案</button>
+            <button onclick="nextGuessQuestion()">下一题目</button>
+        </div>
+    </div>
+
+    <!-- 5. 接红包雨（优化版） -->
+    <div id="page5" class="page">
+        <h1>接红包雨</h1>
+        <p>点击掉落的红包收集，越快越好！</p>
+        <div class="score-display">收集红包数：<span id="redpacket-score">0</span></div>
+        <div class="score-display">剩余时间：<span id="redpacket-time">30</span>秒</div>
+        <div id="redpacket-container"></div>
+        <button onclick="startRedpacketGame()">开始游戏</button>
+        <button onclick="completeLevel(5)" id="redpacket-complete-btn" disabled>完成本关</button>
+    </div>
+
+    <!-- 6. 春节烟花模拟器 -->
+    <div id="page6" class="page">
+        <div id="fireworks-container">
+            <canvas id="fireworks-canvas"></canvas>
+            <div class="fireworks-hint">
+                <h1>春节烟花模拟器</h1>
+                <p>点击屏幕放烟花 | 拖动鼠标画轨迹放烟花</p>
+                <button onclick="completeLevel(6)">下一关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 摇签求好运 -->
+    <div id="page7" class="page">
+        <h1>摇签求好运</h1>
+        <div id="lottery-container">
+            <div class="lottery-tube" id="lottery-tube">
+                <div class="lottery-stick" id="lottery-stick"></div>
+            </div>
+        </div>
+        <div id="lottery-explanation" style="margin: 20px 0; font-size: 20px;"></div>
+        <button onclick="shakeLottery()">摇签</button>
+        <button onclick="shakeLottery()">再摇一签</button>
+        <button onclick="completeLevel(7)">下一关</button>
+    </div>
+
+    <!-- 8. 通关页面 -->
+    <div id="page8" class="page">
+        <h1 class="congrats-text">感谢游玩 新春快乐</h1>
+        <p>先别走，还没完~</p>
+        <p style="font-size: 14px;">Made By LHH_2333</p>
+        <p style="font-size: 14px;">若要分享，聊天界面长按转发即可</p>
+        
+        <input type="text" class="wish-input" id="wishInput" placeholder="写下你的新年愿望~">
+        <button onclick="showBlessing()">生成我的祝福</button>
+        
+        <div class="blessing-text" id="blessingText"></div>
+    </div>
+
+    <!-- 关卡选择弹窗 (默认隐藏) -->
+    <div id="levelSelectModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; flex-direction: column; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 30px; border-radius: 10px; text-align: center;">
+            <h2>选择关卡</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 80px); gap: 10px; margin: 20px 0;">
+                <button onclick="goToLevel(1)">1</button>
+                <button onclick="goToLevel(2)">2</button>
+                <button onclick="goToLevel(3)">3</button>
+                <button onclick="goToLevel(4)">4</button>
+                <button onclick="goToLevel(5)">5</button>
+                <button onclick="goToLevel(6)">6</button>
+                <button onclick="goToLevel(7)">7</button>
+                <button onclick="goToLevel(8)">8</button>
+            </div>
+            <button onclick="closeLevelSelect()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentLevel = 1;
+        let userName = "朋友";
+        let collectedPieces = 0; // 新春碎片数量（7个）
+        let pinballTimer = null; // 弹球计时器
+        let redpacketTimer = null; // 红包雨生成计时器
+        let redpacketTimeTimer = null; // 红包雨计时计时器
+        let selectedDevice = "pc"; // 默认设备
+
+        // 烟花模拟器核心变量
+        let fireworksCanvas = null;
+        let fireworksCtx = null;
+        let fireworks = [];
+        let particles = [];
+        let animationFrameId = null;
+
+        // 我画你猜题目数据
+        const guessQuestions = [
+            { emoji: "🐎+🙃+✅", answer: "马到成功" },
+            { emoji: "🐔+🍐 <span style='font-size: 30px;'>🍐</span>", answer: "大吉大利" },
+            { emoji: "🦌×1+🍎", answer: "一路平安" },
+            { emoji: "🌸+👍+🌙+〇", answer: "花好月圆" },
+            { emoji: "💗+🤔+✅", answer: "心想事成" }
+        ];
+        let currentGuessIndex = 0;
+
+        // 摇签数据 - 15个签文
+        const lotteryData = [
+            { text: "新年行大运", explain: "新的一年里，无论做什么都顺顺利利，好运常伴！" },
+            { text: "财源滚滚来", explain: "新的一年财运亨通，赚钱多多，钱包鼓鼓！" },
+            { text: "平安喜乐", explain: "新的一年平平安安，开开心心，无忧无虑！" },
+            { text: "万事胜意", explain: "所有事情都能如你所愿，心想事成！" },
+            { text: "前程似锦", explain: "未来的道路一片光明，前途无量！" },
+            { text: "阖家幸福", explain: "新的一年家人团聚，幸福美满，和和美美！" },
+            { text: "步步高升", explain: "新的一年事业/学业更上一层楼，节节高升！" },
+            { text: "吉祥如意", explain: "新的一年吉祥常伴，事事顺心，称心如意！" },
+            { text: "龙马精神", explain: "新的一年精神饱满，充满活力，干劲十足！" },
+            { text: "岁岁平安", explain: "新的一年每一岁都平平安安，健康顺遂！" },
+            { text: "喜气洋洋", explain: "新的一年充满喜气，欢声笑语，快乐无忧！" },
+            { text: "大展宏图", explain: "新的一年能够施展抱负，实现远大理想！" },
+            { text: "五福临门", explain: "新的一年福、禄、寿、喜、财齐聚家门！" },
+            { text: "吉星高照", explain: "新的一年有吉神庇佑，好运连连！" },
+            { text: "笑口常开", explain: "新的一年每天都开开心心，笑容常在！" }
+        ];
+
+        // 初始化页面
+        window.onload = function() {
+            // 初始化我画你猜
+            loadGuessQuestion(currentGuessIndex);
+            
+            // 初始化烟花模拟器
+            initFireworks();
+            
+            // 窗口大小变化时重置烟花画布
+            window.addEventListener("resize", resizeFireworksCanvas);
+        };
+
+        // 1. 设备选择
+        function selectDevice(device) {
+            selectedDevice = device;
+            // 根据设备调整界面尺寸
+            const body = document.body;
+            if (device === "mobile") {
+                body.style.width = "375px";
+                body.style.height = "667px";
+                body.style.margin = "0 auto";
+            } else if (device === "tablet") {
+                body.style.width = "768px";
+                body.style.height = "1024px";
+                body.style.margin = "0 auto";
+            } else {
+                body.style.width = "100%";
+                body.style.height = "100%";
+            }
+            goToLevel(2);
+        }
+
+        // 2. 开始游戏
+        function startGame() {
+            userName = document.getElementById("userName").value.trim() || "朋友";
+            goToLevel(3); // 跳转到红包弹球关卡
+        }
+
+        // 3. 红包弹球游戏
+        let pinballX = 0, pinballY = 0;
+        let pinballSpeedX = 4, pinballSpeedY = 4; // 初始向下运动（Y为正）
+        let pinballScore = 0;
+        let pinballTimeLeft = 30;
+        let isPinballPlaying = false;
+        let pinballTimeCounter = 0;
+
+        function startPinballGame() {
+            if (isPinballPlaying) return;
+            isPinballPlaying = true;
+            pinballScore = 0;
+            pinballTimeLeft = 30;
+            pinballTimeCounter = 0;
+            document.getElementById("pinball-score").textContent = pinballScore;
+            document.getElementById("pinball-time").textContent = pinballTimeLeft;
+            
+            // 重置弹球位置到顶部中央
+            const pinball = document.getElementById("pinball");
+            const paddle = document.getElementById("paddle");
+            pinballX = pinball.offsetLeft;
+            pinballY = pinball.offsetTop;
+            
+            // 清除现有计时器
+            if (pinballTimer) clearInterval(pinballTimer);
+            
+            // 计时器 - 精准计时（每10ms刷新）
+            pinballTimer = setInterval(() => {
+                pinballTimeCounter++;
+                
+                // 每100ms（0.1秒）更新一次计时
+                if (pinballTimeCounter % 100 === 0) {
+                    pinballTimeLeft--;
+                    document.getElementById("pinball-time").textContent = pinballTimeLeft;
+                    
+                    // 计时结束判断
+                    if (pinballTimeLeft <= 0) {
+                        clearInterval(pinballTimer);
+                        isPinballPlaying = false;
+                        alert("时间到！最终分数：" + pinballScore);
+                        return;
+                    }
+                }
+                
+                // 每100ms加1分
+                if (pinballTimeCounter % 100 === 0) {
+                    pinballScore++;
+                    document.getElementById("pinball-score").textContent = pinballScore;
+                }
+                
+                // 移动弹球
+                pinballX += pinballSpeedX;
+                pinballY += pinballSpeedY;
+                
+                // 碰撞检测 - 左右边界
+                const container = document.getElementById("pinball-container");
+                if (pinballX <= 0 || pinballX >= container.offsetWidth - pinball.offsetWidth) {
+                    pinballSpeedX = -pinballSpeedX;
+                }
+                
+                // 碰撞检测 - 上边界
+                if (pinballY <= 0) {
+                    pinballSpeedY = -pinballSpeedY;
+                }
+                
+                // 碰撞检测 - 弹板
+                const paddleTop = paddle.offsetTop;
+                const paddleBottom = paddleTop + paddle.offsetHeight;
+                const paddleLeft = paddle.offsetLeft;
+                const paddleRight = paddleLeft + paddle.offsetWidth;
+                
+                if (pinballY + pinball.offsetHeight >= paddleTop && 
+                    pinballY <= paddleBottom &&
+                    pinballX + pinball.offsetWidth >= paddleLeft && 
+                    pinballX <= paddleRight) {
+                    pinballSpeedY = -pinballSpeedY;
+                    pinballSpeedX = (Math.random() - 0.5) * 8;
+                }
+                
+                // 碰撞检测 - 下边界
+                if (pinballY >= container.offsetHeight - pinball.offsetHeight) {
+                    pinballScore -= 1;
+                    document.getElementById("pinball-score").textContent = pinballScore;
+                    pinballY = 0;
+                    pinballX = container.offsetWidth / 2 - pinball.offsetWidth / 2;
+                }
+                
+                // 更新位置
+                pinball.style.left = pinballX + "px";
+                pinball.style.top = pinballY + "px";
+                
+            }, 10);
+            
+            // 控制挡板
+            document.getElementById("pinball-container").addEventListener("mousemove", (e) => {
+                const container = document.getElementById("pinball-container");
+                const paddle = document.getElementById("paddle");
+                const x = e.clientX - container.getBoundingClientRect().left - paddle.offsetWidth / 2;
+                if (x >= 0 && x <= container.offsetWidth - paddle.offsetWidth) {
+                    paddle.style.left = x + "px";
+                }
+            });
+        }
+
+        // 4. 我画你猜
+        function loadGuessQuestion(index) {
+            if (index >= guessQuestions.length) {
+                alert("所有题目完成！");
+                completeLevel(4);
+                return;
+            }
+            document.getElementById("guess-emoji").innerHTML = guessQuestions[index].emoji;
+            document.getElementById("guess-input").value = "";
+            document.getElementById("guess-hint").textContent = "";
+        }
+
+        function checkGuessAnswer() {
+            const input = document.getElementById("guess-input").value.trim();
+            if (input === guessQuestions[currentGuessIndex].answer) {
+                document.getElementById("guess-hint").textContent = "回答正确！🎉";
+                document.getElementById("guess-hint").style.color = "#2ecc71";
+                setTimeout(() => {
+                    currentGuessIndex++;
+                    loadGuessQuestion(currentGuessIndex);
+                }, 1000);
+            } else {
+                document.getElementById("guess-hint").textContent = "回答错误，再试一次~";
+                document.getElementById("guess-hint").style.color = "#e64340";
+            }
+        }
+
+        function showGuessAnswer() {
+            document.getElementById("guess-hint").textContent = "答案：" + guessQuestions[currentGuessIndex].answer;
+            document.getElementById("guess-hint").style.color = "#8c2318";
+        }
+
+        function nextGuessQuestion() {
+            currentGuessIndex++;
+            loadGuessQuestion(currentGuessIndex);
+        }
+
+        // 5. 接红包雨（优化版）
+        let redpacketScore = 0;
+        let isRedpacketPlaying = false;
+        let redpacketTimeLeft = 30; // 30秒计时
+        let redpacketTimeCounter = 0; // 计时校准计数器
+        let redpacketMoveIntervals = []; // 存储红包移动计时器，用于停止
+
+        function startRedpacketGame() {
+            if (isRedpacketPlaying) return;
+            isRedpacketPlaying = true;
+            
+            // 初始化状态
+            redpacketScore = 0;
+            redpacketTimeLeft = 30;
+            redpacketTimeCounter = 0;
+            redpacketMoveIntervals = []; // 清空历史移动计时器
+            document.getElementById("redpacket-score").textContent = redpacketScore;
+            document.getElementById("redpacket-time").textContent = redpacketTimeLeft;
+            document.getElementById("redpacket-complete-btn").disabled = true; // 禁用过关按钮
+            
+            const container = document.getElementById("redpacket-container");
+            // 清空现有红包
+            container.innerHTML = "";
+            
+            // 清除现有计时器
+            if (redpacketTimer) clearInterval(redpacketTimer);
+            if (redpacketTimeTimer) clearInterval(redpacketTimeTimer);
+            
+            // 精准计时（10ms刷新，确保30秒准确）
+            redpacketTimeTimer = setInterval(() => {
+                redpacketTimeCounter++;
+                
+                // 每100ms（0.1秒）更新一次计时
+                if (redpacketTimeCounter % 100 === 0) {
+                    redpacketTimeLeft--;
+                    document.getElementById("redpacket-time").textContent = redpacketTimeLeft;
+                    
+                    // 计时结束逻辑
+                    if (redpacketTimeLeft <= 0) {
+                        // 停止所有计时器
+                        clearInterval(redpacketTimer);
+                        clearInterval(redpacketTimeTimer);
+                        
+                        // 停止所有红包移动
+                        redpacketMoveIntervals.forEach(interval => clearInterval(interval));
+                        redpacketMoveIntervals = [];
+                        
+                        // 标记游戏结束
+                        isRedpacketPlaying = false;
+                        
+                        // 显示结果
+                        const finalScore = document.getElementById("redpacket-score").textContent;
+                        alert(`时间到！你总共收集了 ${finalScore} 个红包！🎉`);
+                        
+                        // 启用过关按钮
+                        document.getElementById("redpacket-complete-btn").disabled = false;
+                    }
+                }
+            }, 10);
+            
+            // 生成红包（频率不变，速度加快）
+            redpacketTimer = setInterval(() => {
+                if (!isRedpacketPlaying) return;
+                
+                // 创建红包
+                const redpacket = document.createElement("div");
+                redpacket.className = "redpacket";
+                // 随机位置
+                const x = Math.random() * (container.offsetWidth - 50);
+                redpacket.style.left = x + "px";
+                redpacket.style.top = "-60px";
+                
+                // 加快红包速度（原2+3 → 改为6+4，速度提升2倍以上）
+                const speed = 6 + Math.random() * 4;
+                
+                // 点击红包事件
+                redpacket.addEventListener("click", () => {
+                    redpacketScore++;
+                    document.getElementById("redpacket-score").textContent = redpacketScore;
+                    // 点击动画
+                    redpacket.style.transform = "scale(0)";
+                    setTimeout(() => {
+                        if (container.contains(redpacket)) {
+                            container.removeChild(redpacket);
+                        }
+                    }, 200);
+                });
+                
+                container.appendChild(redpacket);
+                
+                // 移动红包
+                let top = -60;
+                const moveInterval = setInterval(() => {
+                    if (!isRedpacketPlaying) {
+                        clearInterval(moveInterval);
+                        return;
+                    }
+                    
+                    top += speed;
+                    redpacket.style.top = top + "px";
+                    
+                    // 超出边界移除
+                    if (top > container.offsetHeight) {
+                        clearInterval(moveInterval);
+                        // 从数组中移除该计时器
+                        const index = redpacketMoveIntervals.indexOf(moveInterval);
+                        if (index > -1) redpacketMoveIntervals.splice(index, 1);
+                        if (container.contains(redpacket)) {
+                            container.removeChild(redpacket);
+                        }
+                    }
+                }, 30);
+                
+                // 保存移动计时器，用于后续停止
+                redpacketMoveIntervals.push(moveInterval);
+                
+            }, 800); // 红包生成频率略微加快（从1000ms改为800ms）
+        }
+
+        // 6. 烟花模拟器
+        function initFireworks() {
+            fireworksCanvas = document.getElementById("fireworks-canvas");
+            fireworksCtx = fireworksCanvas.getContext("2d");
+            resizeFireworksCanvas();
+            
+            // 绑定烟花触发事件
+            fireworksCanvas.addEventListener("click", (e) => {
+                const rect = fireworksCanvas.getBoundingClientRect();
+                createFirework(
+                    e.clientX - rect.left,
+                    e.clientY - rect.top
+                );
+            });
+            
+            fireworksCanvas.addEventListener("mousemove", (e) => {
+                if (e.buttons === 1) {
+                    const rect = fireworksCanvas.getBoundingClientRect();
+                    createFirework(
+                        e.clientX - rect.left,
+                        e.clientY - rect.top,
+                        true
+                    );
+                }
+            });
+            
+            // 启动动画循环
+            animateFireworks();
+        }
+
+        function resizeFireworksCanvas() {
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+        }
+
+        // 创建烟花
+        function createFirework(x, y, isTrail = false) {
+            const startX = Math.random() * fireworksCanvas.width;
+            const startY = fireworksCanvas.height;
+            
+            const types = ['peony', 'heart', 'cherry', 'chrysanthemum'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            fireworks.push({
+                x: startX,
+                y: startY,
+                targetX: x,
+                targetY: y,
+                speed: 8 + Math.random() * 4,
+                color: `hsl(${Math.random() * 60 + 15}, 100%, 55%)`,
+                type: type,
+                isTrail: isTrail,
+                trailParticles: [],
+                explode: false
+            });
+        }
+
+        // 创建烟花粒子
+        function createParticles(x, y, type, color) {
+            const particleCount = {
+                peony: 120,
+                heart: 80,
+                cherry: 100,
+                chrysanthemum: 150
+            }[type] || 100;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (i / particleCount) * Math.PI * 2;
+                const speed = 2 + Math.random() * 6;
+                
+                const hue = color.match(/hsl\((\d+)/)[1];
+                const particleColor = `hsl(${hue * 1 + Math.random() * 30 - 15}, 100%, ${40 + Math.random() * 20}%)`;
+                
+                let vx, vy, gravity, life;
+                switch(type) {
+                    case 'heart':
+                        vx = Math.cos(angle) * speed * 0.8;
+                        vy = Math.sin(angle) * speed * 0.8 - 1;
+                        gravity = 0.03;
+                        life = 120 + Math.random() * 50;
+                        break;
+                    case 'cherry':
+                        vx = Math.cos(angle) * speed * 0.7;
+                        vy = Math.sin(angle) * speed * 0.7 - 0.5;
+                        gravity = 0.02;
+                        life = 100 + Math.random() * 40;
+                        break;
+                    case 'chrysanthemum':
+                        vx = Math.cos(angle) * speed;
+                        vy = Math.sin(angle) * speed;
+                        gravity = 0.04;
+                        life = 80 + Math.random() * 30;
+                        break;
+                    default:
+                        vx = Math.cos(angle) * speed;
+                        vy = Math.sin(angle) * speed;
+                        gravity = 0.05;
+                        life = 100 + Math.random() * 50;
+                }
+                
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: vx,
+                    vy: vy,
+                    gravity: gravity,
+                    color: particleColor,
+                    size: Math.random() * 3 + 1,
+                    life: life,
+                    alpha: 1,
+                    type: type
+                });
+            }
+        }
+
+        // 烟花动画循环
+        function animateFireworks() {
+            fireworksCtx.fillStyle = 'rgba(11, 17, 32, 0.1)';
+            fireworksCtx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            
+            // 绘制烟花发射轨迹
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const firework = fireworks[i];
+                
+                if (!firework.explode) {
+                    const dx = firework.targetX - firework.x;
+                    const dy = firework.targetY - firework.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < firework.speed) {
+                        firework.explode = true;
+                        createParticles(firework.targetX, firework.targetY, firework.type, firework.color);
+                        
+                        if (!firework.isTrail) {
+                            fireworks.splice(i, 1);
+                        }
+                    } else {
+                        firework.x += dx / distance * firework.speed;
+                        firework.y += dy / distance * firework.speed;
+                        
+                        fireworksCtx.beginPath();
+                        fireworksCtx.arc(firework.x, firework.y, 2, 0, Math.PI * 2);
+                        fireworksCtx.fillStyle = firework.color;
+                        fireworksCtx.fill();
+                        
+                        if (firework.isTrail) {
+                            firework.trailParticles.push({
+                                x: firework.x,
+                                y: firework.y,
+                                life: 30
+                            });
+                        }
+                    }
+                }
+                
+                if (firework.isTrail) {
+                    for (let j = firework.trailParticles.length - 1; j >= 0; j--) {
+                        const p = firework.trailParticles[j];
+                        p.life--;
+                        
+                        if (p.life <= 0) {
+                            firework.trailParticles.splice(j, 1);
+                            continue;
+                        }
+                        
+                        fireworksCtx.beginPath();
+                        fireworksCtx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+                        fireworksCtx.fillStyle = `rgba(255, 215, 0, ${p.life / 30})`;
+                        fireworksCtx.fill();
+                    }
+                }
+            }
+            
+            // 绘制烟花粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vy += particle.gravity;
+                particle.life--;
+                particle.alpha = particle.life / 100;
+                particle.size *= 0.98;
+                
+                if (particle.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                
+                fireworksCtx.save();
+                fireworksCtx.globalAlpha = particle.alpha;
+                
+                if (particle.type === 'heart') {
+                    drawHeart(fireworksCtx, particle.x, particle.y, particle.size, particle.color);
+                } else {
+                    fireworksCtx.beginPath();
+                    fireworksCtx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    fireworksCtx.fillStyle = particle.color;
+                    fireworksCtx.fill();
+                }
+                
+                fireworksCtx.restore();
+            }
+            
+            if (Math.random() < 0.01) {
+                createFirework(
+                    Math.random() * fireworksCanvas.width,
+                    Math.random() * fireworksCanvas.height * 0.7
+                );
+            }
+            
+            animationFrameId = requestAnimationFrame(animateFireworks);
+        }
+
+        // 绘制爱心形状
+        function drawHeart(ctx, x, y, size, color) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(
+                x, y - size/2,
+                x - size, y - size,
+                x - size, y
+            );
+            ctx.bezierCurveTo(
+                x - size, y + size/2,
+                x, y + size,
+                x, y + size/2
+            );
+            ctx.bezierCurveTo(
+                x, y + size,
+                x + size, y + size/2,
+                x + size, y
+            );
+            ctx.bezierCurveTo(
+                x + size, y - size,
+                x, y - size/2,
+                x, y
+            );
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        // 7. 摇签功能
+        function shakeLottery() {
+            const tube = document.getElementById("lottery-tube");
+            const stick = document.getElementById("lottery-stick");
+            const explanation = document.getElementById("lottery-explanation");
+            
+            tube.classList.add("shake-animation");
+            stick.classList.remove("show");
+            
+            setTimeout(() => {
+                tube.classList.remove("shake-animation");
+                const randomIndex = Math.floor(Math.random() * lotteryData.length);
+                const lottery = lotteryData[randomIndex];
+                stick.textContent = lottery.text;
+                stick.classList.add("show");
+                explanation.textContent = "解签：" + lottery.explain;
+            }, 500);
+        }
+
+        // 8. 通关页 - 个性化祝福
+        function showBlessing() {
+            const wish = document.getElementById("wishInput").value.trim() || "愿所有美好如期而至";
+            let blessing = "";
+            
+            switch (userName) {
+                case "苏畅":
+                    blessing = `相识十年，欢乐不减。新春快乐！祝你在新的一年里，解题思路如快马奔腾，颜值和分数双双 "狂飙"。在物化生的道路上笃行致远。马年快乐，愿你烟火向星辰，所愿皆成真。ヾ(≧▽≦*)o新的一年，骐骥直奔千里远，翱翔必至九天高！❤️`;
+                    break;
+                case "贾鹏浩":
+                    blessing = `班长，马年快乐！祝你新的一年 "马" 力全开，不仅要把班级带得飞起，还要带我一起上分。愿你烟火向星辰，所愿皆成真,继续做我们班最靓的那个仔！🐴`;
+                    break;
+                case "李峻熙":
+                    blessing = `新年快乐！从初中并肩到高中，这份默契也是没谁了。恭喜你又要忍受我一年。马年愿我们：上课是最佳学伴，下课是快乐喷泉。🤝新的一年，希望你的搞笑天赋和数学成绩一样突飞猛进，继续负责逗笑全班，顺便带我飞。`;
+                    break;
+                case "李泽昕":
+                    blessing = `不用发定位，因为我们每天都见；不用送祝福，因为我们天天互怼。但仪式感不能少，马年快乐！从小学的稚嫩到高中的并肩，我的青春里全是你的身影。感谢你十年如一日的陪伴，既是我的最佳损友，也是我最硬的后台。`;
+                    break;
+                case "柳沐冉":
+                    blessing = `新年快乐！（超绝哈基峰跑刀版）认识十年，还能天天见面、一起开黑，这缘分没谁了。新的一年祝你把把 carry、烦恼全消。`;
+                    break;
+                case "陈一诺":
+                    blessing = `新年快乐！祝你在文科班大展宏图，毕竟你的选择可是 "拯救世界" 的重任。愿你背的知识点都能考到，新的一年万事胜意，前程似锦！`;
+                    break;
+                case "李欣怡":
+                    blessing = `新年快乐！听说年后要去物化政班 "大杀四方" 了，虽然很舍不得咱们班的颜值担当，但还是祝你在新赛道一马当先！愿你马年物化不卡壳，政治全背过，继续做最靓的学霸！🐴`;
+                    break;
+                case "韩泽洋":
+                    blessing = `新年快乐！从初中到现在同班，有你在气氛永远不会冷场。全班还是你最会整活最搞笑，少了你真不行。新的一年一起越来越好，好运拉满，快乐加倍！`;
+                    break;
+                case "赵元一":
+                    blessing = `别人卷成绩，咱们卷快乐。虽然是垫底组合，但搞笑从不掉线。新的一年一起开心到底，好运拉满，啥都顺！`;
+                    break;
+                case "景炜奇":
+                    blessing = `新年快乐！从初中同桌到现在同校不同班，还能晚自习一起吃饭，真的很庆幸一直有你这个兄弟。谢谢你让我多了好多喜欢的歌和回忆。新的一年，愿我们都顺顺利利，继续并肩，一直是最好的兄弟！`;
+                    break;
+                case "刘昊洋":
+                    blessing = `新年快乐！从初中到现在，虽然不同班，但你一直是我很珍惜的知心朋友。一起走过的日子，留下了太多难忘的回忆。新的一年，愿你一切顺利，平安喜乐，我们的友谊一直都在。`;
+                    break;
+                default:
+                    blessing = `烟火向星辰，所愿皆成真。祝${userName}马年快乐，前程似锦，未来可期！`;
+                    break;
+            }
+            
+            document.getElementById("blessingText").innerHTML = `
+                <p>${blessing}</p>
+                <p style="margin-top: 20px; font-style: italic;">你的新年愿望：${wish}</p>
+            `;
+        }
+
+        // 关卡控制函数
+        function goToLevel(level) {
+            // 停止当前关卡计时器
+            if (pinballTimer) clearInterval(pinballTimer);
+            if (redpacketTimer) clearInterval(redpacketTimer);
+            if (redpacketTimeTimer) clearInterval(redpacketTimeTimer);
+            
+            // 停止所有红包移动
+            redpacketMoveIntervals.forEach(interval => clearInterval(interval));
+            redpacketMoveIntervals = [];
+            
+            isPinballPlaying = false;
+            isRedpacketPlaying = false;
+            
+            // 隐藏所有页面
+            document.querySelectorAll(".page").forEach(page => {
+                page.classList.remove("active");
+            });
+            // 显示目标页面
+            document.getElementById(`page${level}`).classList.add("active");
+            currentLevel = level;
+            closeLevelSelect();
+            
+            // 切换到烟花关卡时重启烟花动画
+            if (level === 6 && !animationFrameId) {
+                animateFireworks();
+            }
+        }
+
+        function openLevelSelect() {
+            document.getElementById("levelSelectModal").style.display = "flex";
+        }
+
+        function closeLevelSelect() {
+            document.getElementById("levelSelectModal").style.display = "none";
+        }
+
+        function skipCurrentLevel() {
+            // 停止计时器
+            if (pinballTimer) clearInterval(pinballTimer);
+            if (redpacketTimer) clearInterval(redpacketTimer);
+            if (redpacketTimeTimer) clearInterval(redpacketTimeTimer);
+            
+            // 停止所有红包移动
+            redpacketMoveIntervals.forEach(interval => clearInterval(interval));
+            redpacketMoveIntervals = [];
+            
+            isPinballPlaying = false;
+            isRedpacketPlaying = false;
+            
+            // 跳转到下一关
+            let nextLevel = currentLevel + 1;
+            if (nextLevel > 8) nextLevel = 8;
+            goToLevel(nextLevel);
+        }
+
+        function completeLevel(level) {
+            // 收集新春碎片
+            collectedPieces++;
+            alert(`恭喜获得新春碎片！已收集${collectedPieces}/7`);
+            
+            // 全部收集完成提示
+            if (collectedPieces === 7) {
+                alert("恭喜集齐所有新春碎片！合成新春祝福啦～");
+            }
+            
+            // 跳转到下一关
+            goToLevel(level + 1);
+        }
+
+        // 页面卸载时停止动画
+        window.addEventListener("beforeunload", () => {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+        });
+    </script>
+</body>
+</html>
